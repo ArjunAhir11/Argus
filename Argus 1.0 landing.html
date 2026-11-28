@@ -1,0 +1,745 @@
+<!--
+  ARGUS LANDING PAGE (hero + all sections in one file)
+  WordPress: add a "Custom HTML" block, paste this whole file, set the block to Full width.
+  Self-contained, no libraries. Uses the browser's Web Crypto API (needs HTTPS).
+  Download link: search for the comment "EDIT: replace href" in the Download section.
+  The header links in the hero jump to: #how, #demo, #journey, #if, #device, #download.
+-->
+<style>
+  .argus-hero {
+    --ah-lime: #b6ff00;
+    --ah-lime-soft: #d9ff5a;
+    --ah-bg: #000;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(560px, 100vh, 1000px);
+    height: clamp(560px, 100svh, 1000px);
+    overflow: hidden;
+    background: var(--ah-bg);
+    color: #fff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .argus-hero *, .argus-hero *::before, .argus-hero *::after { box-sizing: border-box; }
+
+  .argus-hero__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .argus-hero.is-ready .argus-hero__canvas { opacity: 1; }
+
+  /* soft vignette so the edges melt into the page */
+  .argus-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 78% 72% at 50% 43%, transparent 52%, rgba(0, 0, 0, .72) 100%);
+  }
+
+  .argus-hero__sr {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0; border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .argus-hero__content {
+    position: absolute;
+    z-index: 2;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.4rem;
+    padding: 0 1.25rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+  .argus-hero .argus-hero__tag {
+    margin: 0;
+    max-width: 34rem;
+    font-size: clamp(13px, 0.9vw + 10px, 18px);
+    line-height: 1.55;
+    letter-spacing: .06em;
+    color: rgba(255, 255, 255, .72);
+  }
+  .argus-hero a.argus-hero__btn {
+    display: inline-block;
+    padding: .85em 2em;
+    border: 1px solid var(--ah-lime);
+    border-radius: 999px;
+    background: rgba(182, 255, 0, .06);
+    color: var(--ah-lime);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+  }
+  .argus-hero a.argus-hero__btn:hover,
+  .argus-hero a.argus-hero__btn:focus-visible {
+    background: var(--ah-lime);
+    color: #000;
+    box-shadow: 0 0 28px rgba(182, 255, 0, .45);
+    outline: none;
+  }
+
+
+  .argus-hero .argus-hero__nav {
+    position: absolute; z-index: 3; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    padding: 1.25rem clamp(1.25rem, 4vw, 3rem);
+  }
+  .argus-hero .argus-hero__brand {
+    flex: none; color: #fff; font-size: 14px; font-weight: 700;
+    letter-spacing: .24em; text-transform: uppercase; text-decoration: none;
+  }
+  .argus-hero .argus-hero__nav nav { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2rem); }
+  .argus-hero .argus-hero__nav nav a {
+    color: rgba(255, 255, 255, .72); font-size: 14px; line-height: 1; white-space: nowrap;
+    padding: .55rem 0; text-decoration: none; transition: color .2s ease;
+  }
+  .argus-hero .argus-hero__nav nav a:hover,
+  .argus-hero .argus-hero__nav nav a:focus-visible { color: var(--ah-lime); outline: none; }
+  .argus-hero .argus-hero__nav nav a.is-cta {
+    color: var(--ah-lime); border: 1px solid var(--ah-lime); border-radius: 999px; padding: .55rem 1.1rem;
+  }
+  .argus-hero .argus-hero__nav nav a.is-cta:hover,
+  .argus-hero .argus-hero__nav nav a.is-cta:focus-visible { background: var(--ah-lime); color: #000; }
+  @media (max-width: 699px) {
+    .argus-hero .argus-hero__brand { display: none; }
+    .argus-hero .argus-hero__nav { padding: 1rem; }
+    .argus-hero .argus-hero__nav nav { gap: 1.1rem; overflow-x: auto; scrollbar-width: none; width: 100%; }
+    .argus-hero .argus-hero__nav nav::-webkit-scrollbar { display: none; }
+  }
+
+  @media (max-width: 699px) {
+    .argus-hero__content { gap: 1.1rem; padding-left: 1rem; padding-right: 1rem; }
+    .argus-hero a.argus-hero__btn { font-size: 12px; padding: .8em 1.7em; }
+  }
+  @media (max-height: 480px) {
+    .argus-hero__content { display: none; }
+  }
+</style>
+<style>
+.aw{--l:#b6ff00;background:#000;color:#fff;font:16px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:0 1.25rem;overflow-x:clip}
+.aw *{box-sizing:border-box}
+.aw section{max-width:1040px;margin:0 auto;padding:4.5rem 0;border-top:1px solid #151a0e}
+.aw h2{font-size:clamp(26px,4.2vw,40px);line-height:1.1;margin:0 0 .9rem;font-weight:600;letter-spacing:-.01em;color:#fff}
+.aw h3{font-size:18px;margin:0 0 .3rem;color:#fff}
+.aw p{color:rgba(255,255,255,.72);max-width:62ch;margin:.4rem 0}
+.aw .m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.aw .l{color:var(--l)}
+.aw .c{border:1px solid rgba(182,255,0,.18);border-radius:14px;padding:1.25rem;background:#070905}
+.aw .g3,.aw .g2,.aw .demo{display:grid;gap:1rem;margin-top:1.8rem}
+.aw .g3{grid-template-columns:repeat(3,1fr)}.aw .g2,.aw .demo{grid-template-columns:1fr 1fr}
+.aw button{font:inherit;cursor:pointer}
+.aw .tx{background:none;border:0;color:var(--l);font-size:14px;padding:.5rem 0;text-decoration:underline dotted}
+.aw .t{display:block;border-left:2px solid var(--l);padding:.2rem 0 .2rem .9rem;margin:.4rem 0;font-size:14px}
+.aw .t::before{content:"Technical details";display:block;color:var(--l);font-size:12px;margin-bottom:.2rem}.aw .t p{font-size:14px;margin:.2rem 0}
+.aw .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:center;margin-top:1.8rem}
+.aw .ba .c{font-size:clamp(14px,2.2vw,19px);word-break:break-all;min-height:4.2rem;display:flex;align-items:center}
+.aw .ba .ar{color:var(--l);font-size:26px}
+.aw .mk{height:92px;border:1px solid #1d2416;border-radius:10px;background:#030402;padding:.8rem;display:flex;align-items:center;gap:.6rem;position:relative;overflow:hidden;margin-bottom:.9rem;font-size:14px}
+.aw .sel{background:linear-gradient(rgba(182,255,0,.38),rgba(182,255,0,.38)) no-repeat;background-size:0 100%;animation:sel 4s infinite}
+@keyframes sel{0%{background-size:0 100%}40%,90%{background-size:100% 100%}100%{background-size:0 100%}}
+.aw .kb{border:1px solid var(--l);color:var(--l);border-radius:6px;padding:.1rem .45rem;font-size:12px}
+.aw .pw{border:1px solid #333;border-radius:6px;padding:.2rem .5rem;min-width:9ch;color:var(--l)}
+.aw .dt{display:inline-block;overflow:hidden;vertical-align:bottom;width:0;animation:dt 4s steps(7) infinite}
+@keyframes dt{0%{width:0}70%,100%{width:7ch}}
+.aw .a,.aw .b{position:absolute;left:.8rem}.aw .a{animation:fa 4s infinite}.aw .b{animation:fb 4s infinite;color:var(--l)}
+@keyframes fa{0%,45%{opacity:1}55%,100%{opacity:0}}@keyframes fb{0%,45%{opacity:0}55%,100%{opacity:1}}
+.aw .strip{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem}
+.aw .bd{animation:pu 2s infinite;font-size:22px}@keyframes pu{50%{transform:scale(1.25)}}
+.aw .pc{border:1px solid var(--l);border-radius:10px;padding:.4rem .8rem;animation:rv 6s infinite}
+@keyframes rv{0%,55%{opacity:0}65%,95%{opacity:1}100%{opacity:0}}
+.aw .vl{font-size:13px;color:var(--l);word-break:break-all}
+.aw .env span{padding:.1rem .35rem;border-radius:4px;border:1px solid;margin:.1rem;display:inline-block;font-size:12px}
+.aw .dev{display:flex;align-items:stretch;gap:.8rem;margin-top:1.8rem}
+.aw .dev .bx{border:2px dashed rgba(182,255,0,.55);border-radius:16px;padding:1rem;display:flex;gap:1rem;align-items:center;flex:2;position:relative;padding-top:1.9rem}
+.aw .dev .bx>b{position:absolute;top:.5rem;left:1rem;font-size:12px;font-weight:400;color:var(--l)}
+.aw .dev .n{border:1px solid #2a3318;border-radius:10px;padding:.7rem;flex:1;text-align:center;font-size:14px;word-break:break-all}
+.aw .dev .ar{align-self:center;color:var(--l)}
+.aw ul.lm{list-style:none;padding:0;margin:1.2rem 0}.aw .lm li{padding:.6rem 0 .6rem 1.4rem;position:relative;color:rgba(255,255,255,.8);border-bottom:1px solid #12170c}
+.aw .lm li::before{content:"";position:absolute;left:0;top:1.15rem;width:8px;height:2px;background:var(--l)}
+.aw .tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.aw .tabs button{border:1px solid #333;background:none;color:#aaa;border-radius:99px;padding:.45rem 1.2rem;font-size:14px}
+.aw .tabs button.on{background:var(--l);color:#000;border-color:var(--l)}
+.aw label{display:block;font-size:14px;color:#aaa;margin:.8rem 0 .3rem}
+.aw textarea,.aw input{width:100%;background:#030402;border:1px solid #2a3318;border-radius:8px;color:#fff;padding:.7rem;font:inherit}
+.aw textarea:focus,.aw input:focus{outline:2px solid var(--l);outline-offset:1px}
+.aw .btn,.aw a.btn{display:inline-block;margin-top:1rem;padding:.8em 1.9em;border:1px solid var(--l);border-radius:99px;background:rgba(182,255,0,.06);color:var(--l);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;transition:.25s}
+.aw .btn:hover,.aw .btn:focus-visible{background:var(--l);color:#000;box-shadow:0 0 28px rgba(182,255,0,.45);outline:none}
+.aw .btn:disabled{opacity:.5}
+.aw .out{background:#030402;border:1px solid #2a3318;border-radius:8px;padding:.8rem;max-height:170px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--l);font-size:13px;margin:.6rem 0}
+.aw .er{color:#ff8a6b;font-size:14px;min-height:1.3em;margin:.5rem 0 0}
+.aw .jt{height:420vh;position:relative}.aw .jp{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:center}.aw .jv,.aw .jcs{display:grid}.aw .jl,.aw .jc{grid-area:1/1;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}.aw .jl{display:flex;flex-direction:column;justify-content:center;gap:.9rem}.aw .jc{transform:translateY(22px)}.aw .jl.on,.aw .jc.on{opacity:1;pointer-events:auto}.aw .jc.on{transform:none}.aw .jc h3{font-size:clamp(22px,3vw,32px);line-height:1.15}.aw .big{font-size:clamp(24px,4.4vw,46px);color:#fff;word-break:break-all;line-height:1.15}.aw .rbar{height:4px;background:#1a2210;border-radius:2px}.aw .rbar i{display:block;height:100%;width:0;background:var(--l);box-shadow:0 0 12px var(--l)}.aw .jd{display:flex;gap:.5rem;margin-top:1.2rem}.aw .jd i{width:26px;height:3px;background:#243015;border-radius:2px;transition:.3s}.aw .jd i.on{background:var(--l)}.aw .jt.flat{height:auto}.aw .jt.flat .jp{position:static;height:auto;display:block}.aw .jt.flat .jl,.aw .jt.flat .jc{position:static;opacity:1;transform:none;margin:0 0 2rem;display:block}
+.aw .vz ol{list-style:none;padding:0;margin:.6rem 0 0}.aw .vz li{font-size:14px;color:#667;padding:.2rem 0 .2rem 1.1rem;position:relative}
+.aw .vz li::before{content:"";position:absolute;left:0;top:.7rem;width:7px;height:7px;border-radius:50%;background:#222}
+.aw .vz li.on{color:var(--l)}.aw .vz li.on::before{background:var(--l)}.aw .vz.err li.on{color:#f5b95c}.aw .vz.err li.on::before{background:#f5b95c}
+.aw .sm{margin-top:.5rem;padding:.5em 1.2em}
+.aw .demo{grid-template-columns:1fr;max-width:680px}.aw .jv .mk{height:min(240px,34vh);margin:0;font-size:clamp(15px,2.2vw,22px)}.aw .jr>*{opacity:0;will-change:transform,opacity}.aw .jr{margin-top:2rem}
+.aw .pwl{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem}.aw .pwl small{font:12px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#aaa}
+.aw .lr{display:flex;justify-content:space-between;align-items:center;margin-top:.8rem}.aw .lr label{margin:0}.aw .lr .tx{padding:.2rem 0}
+.aw .mid{font-size:clamp(17px,2.8vw,28px);word-break:break-all;line-height:1.25}.aw .bad{color:#ff8a6b}.aw .chg{color:#000;background:#ff8a6b;border-radius:3px;padding:0 .1em}
+.aw .x{opacity:0;transition:opacity .5s .45s}.aw .jl.on .x{opacity:1}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:760px){.aw .jp{grid-template-columns:1fr;gap:1.2rem;align-content:center}.aw .jv{min-height:230px}.aw .pk span{display:none}.aw .g3,.aw .g2,.aw .demo{grid-template-columns:1fr}.aw .ba{grid-template-columns:1fr;text-align:center}.aw .ba .ar{transform:rotate(90deg)}.aw .dev,.aw .dev .bx{flex-direction:column}.aw .dev .ar{transform:rotate(90deg)}.aw section{padding:3.2rem 0}}
+@media(prefers-reduced-motion:reduce){.aw *{animation:none!important;transition:none!important}.aw .sel{background-size:100% 100%}.aw .dt{width:7ch}.aw .a{opacity:0}.aw .pc{opacity:1}}
+</style>
+
+<section class="argus-hero" id="top" aria-label="Argus">
+  <header class="argus-hero__nav">
+    <a class="argus-hero__brand" href="#top">Argus</a>
+    <nav aria-label="Argus sections">
+      <a href="#how">How to use</a>
+      <a href="#demo">Try it</a>
+      <a href="#journey">Encryption process</a>
+      <a href="#if">What happens if</a>
+      <a href="#device">On your device</a>
+      <a class="is-cta" href="#download">Download</a>
+    </nav>
+  </header>
+  <canvas class="argus-hero__canvas" aria-hidden="true"></canvas>
+  <h1 class="argus-hero__sr">Argus</h1>
+
+  <!-- Optional overlay: edit the text/link, or delete this whole block for a pure visual hero -->
+  <div class="argus-hero__content">
+    <p class="argus-hero__tag">Encrypt every message before it leaves your browser.</p>
+    <a class="argus-hero__btn" href="#download">Get Argus</a>
+  </div>
+</section>
+
+<div class="aw" id="aw">
+
+<section id="ba" style="border:0">
+  <h2>Your message, before and after</h2>
+  <div class="ba">
+    <div class="c m">meet me at 8</div><div class="ar" aria-hidden="true">&#8594;</div><div class="c m l" id="sc">ARGUS:v1:eyJ2IjoxLC…</div>
+  </div>
+  <p>Argus turns your message into encrypted cipher text.</p>
+</section>
+
+<section id="how">
+  <h2>How to use it</h2>
+  <div class="jt" id="ht" style="height:320vh"><div class="jp"><div class="jv"></div><div class="jx"><div class="jcs"></div><div class="jd"></div></div></div></div>
+  <div class="g3 jr" id="hr">
+    <div class="c"><div class="mk m"><span class="sel">meet me at 8</span></div><h3>1. Select your text</h3><p>Highlight what you wrote in any message box.</p><div class="t"><p>The selected text goes straight to the local encryption engine in your browser. It is not sent anywhere.</p></div></div>
+    <div class="c"><div class="mk m"><span class="kb">Ctrl+Shift+E</span><span class="pwl"><small>Password</small><span class="pw"><span class="dt">•••••••</span></span></span></div><h3>2. Encrypt</h3><p>Press Ctrl+Shift+E, or right-click and choose <b>Encrypt with Argus</b>, then enter a password.</p></div>
+    <div class="c"><div class="mk m"><span class="a">meet me at 8</span><span class="b">ARGUS:v1:eyJ2Ijox…</span></div><h3>3. Send as usual</h3><p>Your message is replaced by the encrypted cipertext. Now you can send it in through the messenger.</p></div>
+  </div>
+  <div class="c strip"><span class="m l">ARGUS:v1:eyJ2Ijox…</span><span class="bd" aria-hidden="true">🔐</span><span>Click the badge, enter the password and then the decrypted message appears</span><span class="pc m">meet me at 8</span><div class="t" style="flex-basis:100%"><p>Decrypting re-derives the key from the password plus the salt and iteration count stored in the envelope. AES-GCM checks the authentication tag first, so the text only appears if the password is right and nothing was changed.</p></div></div>
+  <div class="t"><p>Decryption mirrors encryption: the same password and the stored salt re-derive the key, and AES-GCM verifies the message before any text is returned.</p></div>
+</section>
+
+<section id="demo">
+  <h2>Try it yourself</h2>
+  <p>Powered by the exact same local encryption as our browser extension—nothing leaves your browser. Encrypt a message below, copy the ciphertext, and switch to Decrypt to unlock it.</p>
+  <div class="demo">
+    <div class="c">
+      <div class="tabs" role="tablist"><button class="on" data-m="e" role="tab">Encrypt</button><button data-m="d" role="tab">Decrypt</button></div>
+      <div class="lr"><label id="ll" for="in">Message</label><button class="tx" id="fs" type="button">Fill sample</button></div><textarea id="in" rows="4" placeholder="Meet at Pier 9 at midnight…" spellcheck="false"></textarea>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="off" placeholder="Your password…">
+      <p class="er" id="er" role="alert"></p>
+      <button class="btn" id="go">Encrypt message</button>
+      <div id="res" hidden><label id="rl">Encrypted text</label><div class="out m" id="o"></div><button class="tx" id="cp">Copy</button> <button class="tx" id="dt">Show technical details</button><div class="out m" id="dd" hidden style="color:#aaa"></div></div>
+    </div>
+    
+  </div>
+</section>
+
+<section id="journey" style="padding-bottom:0">
+  <h2>Encryption process</h2>
+  <p>This is how your plaintext message is converted into encrypted ciphertext.</p>
+  <div class="jt" id="jt"><div class="jp">
+    <div class="jv">
+      <div class="jl on"><div class="big m">meet me at 8</div><div class="m l">password <b id="v0"></b></div></div>
+      <div class="jl"><div class="big m l"><span id="rn">0</span></div><div class="rbar"><i id="rb"></i></div><div class="vl m">rounds · 256-bit key <span id="kx" style="opacity:0;transition:.4s"></span></div></div>
+      <div class="jl"><div class="vl m">run 1<br><span class="hx"></span></div><div class="vl m">run 2<br><span class="hx"></span></div></div>
+      <div class="jl"><div class="big m l">ARGUS:v1:…</div><div class="env m"><span class="ch" style="color:#fff">version</span><span class="ch" style="color:#a78bfa">salt</span><span class="ch" style="color:#4fd8ff">IV</span><span class="ch" style="color:#b6ff00">ciphertext</span></div></div>
+    </div>
+    <div class="jx"><div class="jcs">
+      <div class="jc on"><h3>Your password becomes a key</h3><p>Argus never uses your password directly. It turns it into a long, strong key first.</p><div class="t"><p>PBKDF2 with HMAC-SHA-256 derives a 256-bit AES key from the password. The key can't be exported from the browser.</p></div></div>
+      <div class="jc"><h3>250,000-Iteration Key Strengthening</h3><p>Your password is never stored or used directly. Instead, we run it through 250,000 rounds of PBKDF2 hashing, creating a massive computational barrier that makes brute-force guessing virtually impossible.</p><div class="t"><p>250,000 PBKDF2 iterations. The count is stored in each message, so it can be raised later without breaking old ones.</p></div></div>
+      <div class="jc"><h3>Same message. Different ciphertext, every time.</h3><p>Every message gets its own random values, so no two look alike, even with the same password.</p><div class="t"><p>A fresh 16-byte salt and 12-byte (96-bit) IV are generated for every message.</p></div></div>
+      <div class="jc"><h3>Sealed in an envelope.</h3><p>Your message is now locked as ciphertext.</p><div class="t"><p>AES-256-GCM encrypts and appends an authentication tag. The ciphertext is <span class="m">ARGUS:v1:</span> plus base64 of JSON <span class="m">{v, kdf, hash, iter, salt, iv, ct}</span>.</p></div></div>
+    </div><div class="jd"><i class="on"></i><i></i><i></i><i></i></div></div>
+  </div></div>
+  <div class="g2 jr" id="jr" style="margin-bottom:3rem"></div>
+</section>
+
+<section id="if">
+  <h2>What happens if…</h2>
+  <div class="jt" id="it" style="height:320vh"><div class="jp">
+    <div class="jv">
+      <div class="jl on"><div class="mid m l">ARGUS:v1:eyJ2IjoxLC…</div><div class="m l">password <b>•••••••</b></div><div class="big m bad x">Unable to decrypt.</div></div>
+      <div class="jl"><div class="mid m l">ARGUS:v1:eyJ2Ij<span class="chg">Q</span>LC…</div><div class="m" style="color:#aaa;font-size:14px">One character changed on the way</div><div class="big m bad x">Unable to decrypt.</div></div>
+      <div class="jl"><div class="m" style="color:#aaa;font-size:14px">What an interceptor sees</div><div class="mid m l">ARGUS:v1:eyJ2IjoxLC…</div><div class="m x" style="color:#aaa;font-size:14px">No message. No password. Just ciphertext.</div></div>
+      <div class="jl"><div class="c"><div class="m" style="color:#aaa;font-size:13px">You, with Argus</div><div class="mid m">meet me at 8</div></div><div class="c x"><div class="m" style="color:#aaa;font-size:13px">Them, without Argus</div><div class="mid m l">ARGUS:v1:eyJ2IjoxLC…</div></div></div>
+    </div>
+    <div class="jx"><div class="jcs">
+      <div class="jc on"><h3>Wrong password</h3><p>It fails with a generic error and never shows partial text.</p></div>
+      <div class="jc"><h3>The message is altered in transit</h3><p>It fails the same way. Changed messages are rejected.</p></div>
+      <div class="jc"><h3>Someone intercepts it</h3><p>They see only encrypted text.</p></div>
+      <div class="jc"><h3>Only one of you has Argus</h3><p>Both people need Argus and the same password.</p></div>
+    </div><div class="jd"><i class="on"></i><i></i><i></i><i></i></div></div>
+  </div></div>
+  <div class="g2 jr" id="ir" style="margin-bottom:3rem"></div>
+  <div class="t"><p>Wrong keys and tampering both fail the AES-GCM tag check, so Argus deliberately shows one identical error for both.</p></div>
+</section>
+
+<section id="device">
+  <h2>Runs on your device</h2>
+  <div class="dev">
+    <div class="bx"><b>Your device · nothing leaves here</b><div class="n m">meet me at 8</div><div class="ar">&#8594;</div><div class="n"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b6ff00" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><br>Encrypt</div></div>
+    <div class="ar">&#8594;</div><div class="n c m" style="flex:1;display:flex;align-items:center;justify-content:center">Platform sees<br>ARGUS:v1:…</div>
+  </div>
+  <div class="g3"><div class="c">No Argus servers.</div><div class="c">No password sent.</div><div class="c">No plaintext stored.</div></div>
+</section>
+
+<section id="download" style="text-align:center">
+  <h2>Download Argus</h2>
+  <p style="margin:.6rem auto">Get the browser extension.</p>
+  <!-- EDIT: replace href="#" with your extension / store download link -->
+  <a class="btn" href="#">Download Argus</a>
+</section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- settings you can tweak ---------- */
+  var WORD = 'ARGUS';
+  var FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  var LIME = '182,255,0';        // #b6ff00
+  var LIME_SOFT = '217,255,90';  // lighter lime for the lit letter edges
+  var SWEEP_SPEED = 0.55;        // higher = faster light sweep
+  var SPIN_SPEED = 0.22;         // sphere rotation speed
+  /* -------------------------------------------- */
+
+  var TAU = Math.PI * 2;
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  // Soft glowing dot, drawn once and re-used for every particle
+  var sprite = (function () {
+    var s = 64, c = document.createElement('canvas');
+    c.width = c.height = s;
+    var g = c.getContext('2d'), r = s / 2;
+    var gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, 'rgba(240,255,175,1)');
+    gr.addColorStop(0.12, 'rgba(210,255,70,0.95)');
+    gr.addColorStop(0.3, 'rgba(' + LIME + ',0.35)');
+    gr.addColorStop(0.62, 'rgba(150,230,0,0.08)');
+    gr.addColorStop(1, 'rgba(150,230,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, s, s);
+    return c;
+  })();
+
+  // Bell-curve profile of the light beam (used to mask the lit letters)
+  var BEAM_STOPS = [];
+  for (var i = 0; i <= 12; i++) {
+    var d = -1.5 + i * 0.25;
+    BEAM_STOPS.push([i / 12, Math.exp(-1.6 * d * d)]);
+  }
+
+  var roots = document.querySelectorAll('.argus-hero');
+  Array.prototype.forEach.call(roots, init);
+
+  function init(root) {
+    if (root.__argusInit) return;
+    root.__argusInit = true;
+
+    var canvas = root.querySelector('.argus-hero__canvas');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    // layout state
+    var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 100, isMobile = false;
+    // sphere data
+    var TH, PH, PX, PY, PZ, N = 0, rings = [], quality = 1, lowFrames = 0, frameCount = 0, qualityDrops = 0;
+    // dust
+    var dust = [];
+    // text layers
+    var box = null, outlineC = document.createElement('canvas'), brightC = document.createElement('canvas'), tmpC = document.createElement('canvas');
+    var tctx = tmpC.getContext('2d');
+    var textW = 0, bw = 100, bA = -0.3, cA = Math.cos(bA), sA = Math.sin(bA), sweepA = 100;
+    // timing
+    var clock = reduce ? 5 : 0, last = null, running = false, raf = 0, visible = true, ready = false;
+
+    /* ---------- build sphere points (rows of dots) ---------- */
+    function build() {
+      var nRings = Math.round((isMobile ? 36 : 52) * (0.6 + 0.4 * quality));
+      var perEq = (isMobile ? 120 : 175) * quality;
+      var thA = [], phA = [];
+      rings = [];
+      for (var r = 0; r < nRings; r++) {
+        var th = Math.PI * (r + 0.5) / nRings;
+        var cnt = Math.max(8, Math.round(Math.sin(th) * perEq));
+        rings.push({ start: thA.length, count: cnt, ribbon: r % 3 === 0 });
+        var off = (r % 2) * 0.5;
+        for (var j = 0; j < cnt; j++) {
+          thA.push(th);
+          phA.push((j + off) / cnt * TAU);
+        }
+      }
+      N = thA.length;
+      TH = new Float32Array(thA);
+      PH = new Float32Array(phA);
+      PX = new Float32Array(N);
+      PY = new Float32Array(N);
+      PZ = new Float32Array(N);
+    }
+
+    function buildDust() {
+      dust = [];
+      var n = isMobile ? 34 : 80;
+      for (var i = 0; i < n; i++) {
+        dust.push({
+          x: Math.random() * W, y: Math.random() * H,
+          s: 1.6 + Math.random() * 3.6, sp: 3 + Math.random() * 9,
+          tw: 0.5 + Math.random() * 1.5, ph: Math.random() * TAU,
+          a: 0.12 + Math.random() * 0.35
+        });
+      }
+    }
+
+    /* ---------- pre-render the ARGUS letters (dim outline + bright glowing version) ---------- */
+    function buildText() {
+      var sp = 0.14;
+      var m = document.createElement('canvas').getContext('2d');
+      m.font = '800 100px ' + FONT;
+      var letters = WORD.split(''), widths = [], sum = 0, i;
+      for (i = 0; i < letters.length; i++) { widths[i] = m.measureText(letters[i]).width; sum += widths[i]; }
+      var total100 = sum + sp * 100 * (letters.length - 1);
+
+      textW = Math.min(W * 0.92, 2 * R * 2.3);
+      var fs = Math.min(100 * textW / total100, H * 0.46);
+      textW = total100 * fs / 100;
+
+      var pad = Math.ceil(fs * 0.2);
+      var capH = fs * 0.72;
+      box = {
+        x: Math.floor(cx - textW / 2 - pad),
+        y: Math.floor(cy - capH / 2 - pad),
+        w: Math.ceil(textW + pad * 2),
+        h: Math.ceil(capH + pad * 2)
+      };
+
+      [outlineC, brightC, tmpC].forEach(function (c) {
+        c.width = Math.ceil(box.w * dpr);
+        c.height = Math.ceil(box.h * dpr);
+      });
+
+      var lw = Math.max(1.4, fs * 0.007);
+      function paint(cv, passes) {
+        var c = cv.getContext('2d');
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, box.w, box.h);
+        c.font = '800 ' + fs + 'px ' + FONT;
+        c.textBaseline = 'alphabetic';
+        c.lineJoin = 'round';
+        passes.forEach(function (p) {
+          var x = pad;
+          for (var k = 0; k < letters.length; k++) {
+            if (p.fill) { c.fillStyle = p.color; c.fillText(letters[k], x, pad + capH); }
+            else { c.lineWidth = p.lw; c.strokeStyle = p.color; c.strokeText(letters[k], x, pad + capH); }
+            x += widths[k] * fs / 100 + sp * fs;
+          }
+        });
+      }
+      paint(outlineC, [
+        { fill: true, color: 'rgba(' + LIME + ',0.035)' },
+        { lw: lw * 3, color: 'rgba(' + LIME + ',0.06)' },
+        { lw: lw, color: 'rgba(' + LIME + ',0.45)' }
+      ]);
+      paint(brightC, [
+        { fill: true, color: 'rgba(' + LIME + ',0.12)' },
+        { lw: lw * 9, color: 'rgba(' + LIME + ',0.07)' },
+        { lw: lw * 4.5, color: 'rgba(' + LIME + ',0.16)' },
+        { lw: lw * 1.8, color: 'rgba(' + LIME_SOFT + ',1)' }
+      ]);
+
+      // beam geometry (wider so 2-3 letters light up at once)
+      bw = Math.max(R * 0.95, textW * 0.16);
+      sweepA = textW * 0.5 + bw * 0.3;
+    }
+
+    /* ---------- sizing ---------- */
+    function resize() {
+      var w = root.clientWidth, h = root.clientHeight;
+      if (!w || !h) return;
+      W = w; H = h;
+      var mob = W < 700;
+      dpr = Math.min(window.devicePixelRatio || 1, mob ? 1.75 : 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      cx = W / 2;
+      cy = H * (mob ? 0.4 : 0.43);
+      R = mob ? Math.min(W * 0.36, H * 0.28) : Math.min(W * 0.27, H * 0.32);
+      if (!TH || mob !== isMobile) { isMobile = mob; build(); }
+      buildDust();
+      buildText();
+      render();
+    }
+
+    /* ---------- one frame ---------- */
+    function render() {
+      if (!W) return;
+      var t = clock;
+      var ip = reduce ? 1 : clamp(t / 2.4, 0, 1);
+      var ease = 1 - Math.pow(1 - ip, 3);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+
+      // atmospheric halo
+      ctx.globalCompositeOperation = 'lighter';
+      var hg = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 2.1);
+      hg.addColorStop(0, 'rgba(' + LIME + ',' + (0.11 * ease).toFixed(3) + ')');
+      hg.addColorStop(1, 'rgba(' + LIME + ',0)');
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, 0, W, H);
+
+      // light beam position: sweeps across the whole word
+      var bx = cx + Math.sin(t * SWEEP_SPEED - 1.2) * sweepA;
+      var bI = 0.4 + 0.6 * ease;
+
+      // ARGUS letters: dim outline always, lit lime where the beam passes
+      if (box) {
+        var ta = clamp((ip - 0.15) / 0.6, 0, 1);
+        ctx.globalAlpha = ta;
+        ctx.drawImage(outlineC, box.x, box.y, box.w, box.h);
+
+        tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        tctx.globalCompositeOperation = 'source-over';
+        tctx.clearRect(0, 0, box.w, box.h);
+        tctx.drawImage(brightC, 0, 0, box.w, box.h);
+        tctx.globalCompositeOperation = 'destination-in';
+        var gx = bx - box.x, gy = cy - box.y;
+        var g = tctx.createLinearGradient(gx - 1.5 * bw * cA, gy - 1.5 * bw * sA, gx + 1.5 * bw * cA, gy + 1.5 * bw * sA);
+        for (var s = 0; s < BEAM_STOPS.length; s++) {
+          g.addColorStop(BEAM_STOPS[s][0], 'rgba(0,0,0,' + BEAM_STOPS[s][1].toFixed(3) + ')');
+        }
+        tctx.fillStyle = g;
+        tctx.fillRect(0, 0, box.w, box.h);
+        tctx.globalCompositeOperation = 'source-over';
+
+        ctx.globalAlpha = ta * bI;
+        ctx.drawImage(tmpC, box.x, box.y, box.w, box.h);
+      }
+
+      // sphere
+      var rot = t * SPIN_SPEED + (1 - ease) * 1.8;
+      var tilt = 0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
+      var sc = R * (0.9 + 0.1 * ease) * (1 + 0.012 * Math.sin(t * 0.8));
+      var base = clamp(R / 300, 0.6, 1.3) * (isMobile ? 6.2 : 7);
+      var i, th, ph, w1, lat, rad, sl, a, x, y, z, z0, y0, p, px, py, dn, crest, dd, gl, al, size;
+
+      for (i = 0; i < N; i++) {
+        th = TH[i]; ph = PH[i];
+        w1 = Math.sin(3 * ph + t * 0.9 + th * 7);
+        lat = th + 0.07 * w1 * Math.sin(th);
+        rad = 1 + 0.04 * Math.sin(2 * ph - t * 0.7 + th * 11);
+        sl = Math.sin(lat);
+        a = ph + rot;
+        x = sl * Math.cos(a);
+        z0 = sl * Math.sin(a);
+        y0 = Math.cos(lat);
+        y = y0 * ct - z0 * st;
+        z = y0 * st + z0 * ct;
+        p = 1 / (1 - z * 0.2);
+        px = cx + x * rad * sc * p;
+        py = cy - y * rad * sc * p;
+        PX[i] = px; PY[i] = py; PZ[i] = z;
+
+        dn = (z + 1) * 0.5;
+        crest = 0.5 + 0.5 * w1;
+        dd = ((px - bx) * cA + (py - cy) * sA) / bw;
+        gl = Math.exp(-dd * dd * 1.6) * bI;
+        // back half of the sphere is much dimmer so it no longer hides the letters
+        al = (0.04 + 0.86 * Math.pow(dn, 2.2)) * (0.6 + 0.4 * crest) + gl * 0.7;
+        if (al > 1) al = 1;
+        size = base * (0.55 + 0.9 * dn) * (0.85 + 0.3 * crest) * (1 + gl * 0.6);
+        ctx.globalAlpha = al * ease;
+        ctx.drawImage(sprite, px - size / 2, py - size / 2, size, size);
+      }
+
+      // flowing ribbons (every third row, front side only)
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      for (var r = 0; r < rings.length; r++) {
+        var ring = rings[r];
+        if (!ring.ribbon) continue;
+        for (var pass = 0; pass < 2; pass++) {
+          ctx.beginPath();
+          var started = false;
+          for (var j = 0; j <= ring.count; j++) {
+            var idx = ring.start + (j % ring.count);
+            if (PZ[idx] > -0.05) {
+              if (!started) { ctx.moveTo(PX[idx], PY[idx]); started = true; }
+              else ctx.lineTo(PX[idx], PY[idx]);
+            } else { started = false; }
+          }
+          ctx.lineWidth = pass === 0 ? 3.4 : 0.9;
+          ctx.strokeStyle = 'rgba(' + LIME + ',' + ((pass === 0 ? 0.06 : 0.34) * ease).toFixed(3) + ')';
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+        }
+      }
+
+      // drifting dust
+      var span = H + 20;
+      for (var k = 0; k < dust.length; k++) {
+        var du = dust[k];
+        var dy = (((du.y - du.sp * t) % span) + span) % span - 10;
+        var dx = du.x + Math.sin(t * 0.3 + du.ph) * 8;
+        ctx.globalAlpha = du.a * (0.5 + 0.5 * Math.sin(t * du.tw + du.ph)) * ease;
+        ctx.drawImage(sprite, dx - du.s, dy - du.s, du.s * 2, du.s * 2);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+
+      if (!ready) { ready = true; root.classList.add('is-ready'); }
+    }
+
+    /* ---------- loop ---------- */
+    function frame(ts) {
+      raf = 0;
+      if (!running) return;
+      if (last === null) last = ts;
+      var dt = Math.min(ts - last, 100);
+      last = ts;
+      clock += dt / 1000;
+      render();
+
+      // adaptive quality: if the device struggles, thin out the particles
+      frameCount++;
+      if (clock > 3 && qualityDrops < 2) {
+        if (dt > 26) lowFrames++;
+        if (frameCount >= 90) {
+          if (lowFrames > 45) { quality *= 0.7; qualityDrops++; build(); }
+          frameCount = 0; lowFrames = 0;
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running || reduce || !visible || document.hidden) return;
+      running = true; last = null;
+      raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    /* ---------- wire up ---------- */
+    var pending = 0;
+    function onResize() {
+      if (pending) return;
+      pending = requestAnimationFrame(function () { pending = 0; resize(); });
+    }
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe(root);
+    else window.addEventListener('resize', onResize);
+
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) start(); else stop();
+      }, { threshold: 0 }).observe(root);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop(); else start();
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (W) { buildText(); render(); } });
+    }
+
+    resize();
+    start();
+  }
+})();
+</script>
+<script>
+(function(){
+var aw=document.getElementById('aw'),$=function(i){return document.getElementById(i)},
+rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+/* scramble */
+var sc=$('sc'),fin=sc.textContent;
+new IntersectionObserver(function(e,o){if(!e[0].isIntersecting||rm)return;o.disconnect();var n=0,id=setInterval(function(){n++;var s='';for(var i=0;i<fin.length;i++)s+=i<n*1.5?fin[i]:'ABCDEF0123456789+/'[Math.random()*18|0];sc.textContent=s;if(n*1.5>=fin.length){clearInterval(id);sc.textContent=fin}},45)}).observe(sc);
+
+/* pinned stories: scroll position scrubs the stage; recaps reveal as cards */
+function cl(v){return Math.max(0,Math.min(1,v))}
+function pin(jt,fn){var L=jt.querySelectorAll('.jl'),C=jt.querySelectorAll('.jc'),D=jt.querySelectorAll('.jd i'),n=L.length;return function(){var r=jt.getBoundingClientRect(),tot=r.height-innerHeight,p=rm||tot<=0?1:cl(-r.top/tot),b=Math.min(n-.001,p*n),i=rm?n-1:Math.floor(b),f=rm?1:b-i;if(rm)jt.classList.add('flat');L.forEach(function(e,k){e.classList.toggle('on',rm||k===i)});C.forEach(function(e,k){e.classList.toggle('on',rm||k===i)});D.forEach(function(e,k){e.classList.toggle('on',k<=i)});if(fn)fn(i,f)}}
+var ht=$('ht'),hr=$('hr'),jr=$('jr'),ir=$('ir');
+Array.prototype.forEach.call(hr.children,function(c,k){var l=document.createElement('div');l.className='jl'+(k?'':' on');l.appendChild(c.querySelector('.mk').cloneNode(true));ht.querySelector('.jv').appendChild(l);var x=document.createElement('div');x.className='jc'+(k?'':' on');x.innerHTML=c.querySelector('h3').outerHTML+c.querySelector('p').outerHTML+(c.querySelector('.t')||{outerHTML:''}).outerHTML;ht.querySelector('.jcs').appendChild(x);ht.querySelector('.jd').appendChild(document.createElement('i'))});
+[['#jt',jr],['#it',ir]].forEach(function(p){aw.querySelectorAll(p[0]+' .jc').forEach(function(c){var d=document.createElement('div');d.className='c';d.innerHTML=c.innerHTML;p[1].appendChild(d)})});
+if(rm){jr.style.display='none';ir.style.display='none';ht.style.display='none'}
+if(window.crypto&&crypto.getRandomValues)$('kx').textContent=Array.from(crypto.getRandomValues(new Uint8Array(8)),function(b){return('0'+b.toString(16)).slice(-2)}).join('')+'…';
+var r2=0,pj=pin($('jt'),function(i,f){$('v0').textContent='•'.repeat(Math.round(cl(f*1.6)*7));var q=i>1?1:cl(f*1.4);$('rn').textContent=Math.round(q*250000).toLocaleString('en-US');$('rb').style.width=q*100+'%';$('kx').style.opacity=i>1||f>.7?1:0;aw.querySelectorAll('.ch').forEach(function(e,k){e.style.opacity=i===3&&f<k*.2+.05?.15:1});if(i>=2&&!r2){r2=1;runTwo()}}),ph=pin(ht),pi=pin($('it'));
+function rev(){var vh=innerHeight;[hr,jr,ir].forEach(function(g){var gt=g.getBoundingClientRect().top;Array.prototype.forEach.call(g.children,function(c,k){var t=gt+c.offsetTop-g.offsetTop,q=rm?1:cl((vh*.95-t-k*36)/(vh*.35));q=q*q*(3-2*q);c.style.opacity=q;c.style.transform='translateY('+(1-q)*56+'px) scale('+(.94+.06*q)+')'})})}
+function jscroll(){pj();ph();pi();rev()}
+addEventListener('scroll',jscroll,{passive:true});addEventListener('resize',jscroll);
+
+/* journey buttons use the real engine; demo password is only for this illustration */
+var tc=null,tam=false,ok=window.crypto&&crypto.subtle;
+function runTwo(){if(!ok)return;var h=document.querySelectorAll('.hx');Promise.all([enc('meet me at 8','demo'),enc('meet me at 8','demo')]).then(function(r){r.forEach(function(t,i){var e=env(t);h[i].textContent='salt '+e.salt.slice(0,12)+'… iv '+e.iv.slice(0,8)+'… ct '+e.ct.slice(0,10)+'…'})})}
+/* engine (same ARGUS:v1 format as the extension) */
+var P='ARGUS:v1:',IT=250000,te=new TextEncoder();
+function b64(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+function ub(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function key(pw,salt,it){return crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})}
+function enc(m,pw){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+return key(pw,salt,IT).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,te.encode(m))}).then(function(ct){return P+btoa(JSON.stringify({v:1,kdf:'PBKDF2',hash:'SHA-256',iter:IT,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}))})}
+function env(t){t=t.trim();if(t.indexOf(P)!==0)return null;try{var e=JSON.parse(atob(t.slice(P.length)));return e&&e.v===1&&typeof e.salt==='string'&&typeof e.iv==='string'&&typeof e.ct==='string'?e:null}catch(x){return null}}
+function dec(t,pw){var e=env(t);if(!e)return Promise.reject('f');var s,v,c;try{s=ub(e.salt);v=ub(e.iv);c=ub(e.ct)}catch(x){return Promise.reject('f')}
+return key(pw,s,e.iter||IT).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:v},k,c)}).then(function(b){return new TextDecoder().decode(b)},function(){return Promise.reject('d')})}
+
+/* demo UI */
+var mode='e',st='idle',ls={e:['Message','Meet at Pier 9 at midnight…','Encrypt message','Message','ENC'],d:['ARGUS ciphertext','ARGUS:v1:…','Decrypt message']},
+SG={e:['Message','Key derivation','AES-256-GCM','ARGUS:v1:…'],d:['ARGUS:v1:…','AES-256-GCM','Key derivation','Message']},cur=null;
+function stages(){return;var a=st==='encrypting'||st==='decrypting'||st==='error'?[1,2]:st==='done'?[3]:[];$('ol').innerHTML=SG[mode].map(function(s,i){return'<li class="m'+(a.indexOf(i)>-1?' on':'')+'">'+s+'</li>'}).join('');$('vz').classList.toggle('err',st==='error')}
+function setSt(s){st=s;stages();$('go').disabled=s==='encrypting'||s==='decrypting';$('go').textContent=s==='encrypting'?'Encrypting…':s==='decrypting'?'Decrypting…':ls[mode][2]||'Decrypt message'}
+function setMode(m){mode=m;$('ll').textContent=ls[m][0];$('in').placeholder=ls[m][1];$('in').className=m==='d'?'m':'';$('er').textContent='';$('res').hidden=true;$('fs').hidden=m==='d';document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});setSt('idle')}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){setMode(b.dataset.m)}});
+ls.d[2]='Decrypt message';
+$('go').onclick=function(){var v=$('in').value,pw=$('pw').value,er=$('er');er.textContent='';$('res').hidden=true;
+if(!window.crypto||!crypto.subtle){er.textContent='Encryption needs a secure (HTTPS) page.';return}
+if(!v.trim()){er.textContent=mode==='e'?'Please enter a message.':'Please paste an ARGUS message.';return}
+if(!pw){er.textContent='Please enter a password.';return}
+if(mode==='d'&&v.trim().indexOf(P)!==0){er.textContent='Invalid ARGUS ciphertext. It should start with "'+P+'".';setSt('error');return}
+setSt(mode==='e'?'encrypting':'decrypting');
+(mode==='e'?enc(v,pw):dec(v,pw)).then(function(r){cur=r;$('o').textContent=r;$('o').style.color=mode==='e'?'':'#fff';var e=env(mode==='e'?r:v);
+$('dd').textContent=e&&mode==='e'?'version '+e.v+'\nkdf '+e.kdf+' / '+e.hash+'\niterations '+e.iter+'\ncipher AES-256-GCM\nsalt '+e.salt+'\niv '+e.iv+'\nct '+e.ct.slice(0,24)+'…':'';$('dt').hidden=mode!=='e';$('dd').hidden=true;$('dt').textContent='Show technical details';$('cp').textContent=mode==='e'?'Copy ciphertext':'Copy message';$('rl').textContent=mode==='e'?'Encrypted text':'Decrypted message';$('res').hidden=false;setSt('done')},
+function(f){er.textContent=f==='f'?'Invalid ARGUS ciphertext.':f==='d'?'Unable to decrypt. Check the ciphertext and password.':'Something went wrong. Please try again.';setSt('error')})};
+$('fs').onclick=function(){$('in').value='Meet at Pier 9 at midnight';$('in').focus()};
+$('cp').onclick=function(){var b=$('cp');(navigator.clipboard?navigator.clipboard.writeText(cur):Promise.reject()).then(function(){b.textContent='Copied'},function(){})};
+$('dt').onclick=function(){var d=$('dd');d.hidden=!d.hidden;$('dt').textContent=d.hidden?'Show technical details':'Hide technical details'};
+setMode('e');jscroll();
+
+})();
+</script>
